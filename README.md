@@ -21,6 +21,10 @@ You start as White against the computer on Medium.
 
 The aim is checkmate: attack the enemy king so that it cannot escape. When a king is in check, its square glows red and you must deal with the check on that move.
 
+At checkmate, the losing king topples over:
+
+![The black king lying on its side in front of the white queen, after checkmate on move 23](checkmate.jpg)
+
 ### How each piece moves
 
 | Piece | Moves |
