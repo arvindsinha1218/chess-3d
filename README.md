@@ -2,14 +2,17 @@
 
 A 3D animated chess game that runs in your browser. Play the computer, play a friend on the same screen, or watch the computer play itself.
 
+**[Play it now](https://arvindsinha1218.github.io/chess-3d/)**
+
 ![The chess board after 1. e4 d5, with the game controls on the right](screenshot.jpg)
 
 ## Start the game
 
-1. Download or clone this repository.
-2. Open `index.html` in a modern browser.
+Open **https://arvindsinha1218.github.io/chess-3d/** in a modern browser. There is nothing to install and no account to create.
 
-There is nothing to install or build. You need an internet connection, because the page loads Three.js and its fonts from the web, and a browser with WebGL turned on.
+To run your own copy, download or clone this repository and open `index.html`. There is no build step.
+
+Either way, you need an internet connection, because the page loads Three.js and its fonts from the web, and a browser with WebGL turned on.
 
 ## How to play
 
