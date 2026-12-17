@@ -58,6 +58,7 @@ The game ends in a draw on stalemate, when the same position comes up three time
 | Cancel a selection | Click the piece again | Esc |
 | Turn the camera | Drag the background | |
 | Zoom | Scroll, or pinch | |
+| Full screen | Full screen button, top right of the board | F to turn on or off, Esc to leave |
 
 ## Game options
 
@@ -67,6 +68,7 @@ The game ends in a draw on stalemate, when the same position comes up three time
 - **Undo:** takes back the last move. Against the computer, it takes back your move and the reply together. It is off in Watch computer.
 - **Hint:** highlights a suggested move, worked out at the Hard level.
 - **Flip board:** turns the board around. In a two-player game it does not turn by itself.
+- **Full screen:** fills the screen with the board and keeps Undo and Hint within reach. On iPhone it fills the browser window instead.
 - **Sound:** on or off.
 
 Your game is saved in your browser, so you can close the page and carry on later.

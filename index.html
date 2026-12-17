@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Crimson court chess</title>
-<meta name="claude:search" content="A playable 3D animated chess game. Play the computer at three levels, play a friend on the same screen, or watch the computer play itself. Carved ivory and ebony pieces glide, leap and topple on a marble and oxblood board in a columned hall; drag to orbit the camera. Includes undo, hints, move list and full chess rules.">
+<meta name="claude:search" content="A playable 3D animated chess game. Play the computer at three levels, play a friend on the same screen, or watch the computer play itself. Carved ivory and ebony pieces glide, leap and topple on a marble and oxblood board in a columned hall; drag to orbit the camera. Includes full screen, undo, hints, move list and full chess rules.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Gloock&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#3a0c18;--deep:#26070f;--field:#4d1524;--line:#7a3344;--ink:#f7ece3;--soft:#dcb9b4;--hit:#58e0d0}
@@ -45,7 +45,16 @@ button:disabled{opacity:.45;cursor:default}
 #box h2{font:400 28px/1.1 Gloock,Georgia,serif;margin:0 0 4px}
 #box p{margin:0 0 14px;color:var(--soft)}
 #box div{display:flex;gap:8px}
+#bar{position:absolute;top:14px;right:14px;display:flex;gap:8px}
+#bar button{width:auto;background:#26070fcc}
+#bar button:hover:not(:disabled){background:#642034}
+#say{position:absolute;top:20px;left:20px;right:330px;margin:0;font-size:20px;font-weight:600;line-height:1.25;text-shadow:0 1px 6px var(--deep);pointer-events:none}
+body:not(.full) :is(#say,#undo2,#hint2){display:none}
+body.full{display:block;overflow:hidden}
+body.full main{position:fixed;inset:0;height:auto;min-height:0}
+body.full aside{display:none}
 @media(max-width:760px){
+#say{top:70px;right:20px}
 body{display:block;overflow:auto}
 main{height:62%;min-height:340px}
 aside{overflow:visible;padding:18px 16px 32px;gap:16px}
@@ -60,6 +69,8 @@ aside{overflow:visible;padding:18px 16px 32px;gap:16px}
 <canvas id="cv" tabindex="0" role="application" aria-label="Chess board. Arrow keys move the cursor, Enter selects and moves, Escape cancels."></canvas>
 <p id="load">Setting the board…</p>
 <p id="tip">Click or drag a piece to move. Drag the background to orbit, scroll or pinch to zoom.</p>
+<p id="say" aria-hidden="true"></p>
+<div id="bar"><button id="undo2">Undo</button><button id="hint2">Hint</button><button id="full" aria-pressed="false">Full screen</button></div>
 <section id="box" hidden aria-live="assertive"></section>
 </main>
 <aside>
@@ -248,7 +259,7 @@ const view={az:0,pol:.74,zoom:1,d:16},want={az:0,pol:.74,zoom:1};
 const place=(v,d)=>{const s=Math.sin(v.pol);cam.position.set(Math.sin(v.az)*s*d,Math.cos(v.pol)*d,Math.cos(v.az)*s*d);cam.lookAt(0,.1,0)};
 const fit=()=>{const w=cv.parentNode.clientWidth,h=cv.parentNode.clientHeight;if(!w||!h)return;ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
 const hw=w/h>.95?5.9:4.75,v=new THREE.Vector3(),q={az:0,pol:w/h>.8?.74:.6};let lo=6,hi=40;if(!fit.done){want.pol=view.pol=q.pol;fit.done=1}
-for(let i=0;i<18;i++){const d=(lo+hi)/2;place(q,d);cam.updateMatrixWorld();let ok=true;for(const x of[-hw,hw])for(const y of[0,1.2])for(const z of[-4.6,4.6]){v.set(x,y,z).project(cam);if(Math.abs(v.x)>.97||Math.abs(v.y)>.93)ok=false}ok?hi=d:lo=d}view.d=hi};
+for(let i=0;i<18;i++){const d=(lo+hi)/2;place(q,d);cam.updateMatrixWorld();let ok=true;for(const x of[-hw,hw])for(const y of[0,1.2])for(const z of[-4.6,4.6]){v.set(x,y,z).project(cam);if(Math.abs(v.x)>.97||Math.abs(v.y)>.93)ok=false}ok?hi=d:lo=d}view.d=hi;scene.fog.near=hi+5;scene.fog.far=hi+47};
 const sizeRO=new ResizeObserver(fit);sizeRO.observe(cv.parentNode);fit();
 
 /* ---------- game ---------- */
@@ -329,7 +340,8 @@ let mat=0;for(let s=0;s<120;s++)if(!(s&136))mat+=Math.sign(E.b[s])*VAL[Math.abs(
 $('took').innerHTML=[['White took',w,mat],['Black took',bl,-mat]].map(([n,a,d])=>`<div>${n}<b>${a.map(x=>GL[x]+'︎').join('')||''}</b>${d>0?`<i>+${d}</i>`:''}</div>`).join('');
 const rows=[],off=start.split(' ')[1]=='b'?1:0,list=off?['…',...sans]:sans;for(let i=0;i<list.length;i+=2)rows.push(`<li><span>${i/2+1}.</span>${[0,1].map(j=>`<span${i+j==list.length-1?' class="now"':''}>${list[i+j]||''}</span>`).join('')}</li>`);
 $('moves').innerHTML=rows.join('')||'<li class="none">Moves will be listed here.</li>';$('moves').scrollTop=1e6;
-$('undo').disabled=!recs.length||C.mode=='watch';$('hint').disabled=!!over||isAI();$('level').disabled=C.mode=='two';$('side').disabled=C.mode!='ai'}
+$('say').textContent=over?over.h+'. '+over.p:txt+(E.check()?'. Check!':'');
+$('undo2').disabled=$('undo').disabled=!recs.length||C.mode=='watch';$('hint2').disabled=$('hint').disabled=!!over||isAI();$('level').disabled=C.mode=='two';$('side').disabled=C.mode!='ai'}
 $('new').onclick=fresh;
 $('undo').onclick=async()=>{if(busy||!recs.length)return;run++;stop();hintM=0;sel=-1;opts=[];const my=run;await back();if(my!=run)return;if(C.mode=='ai'&&E.t!=C.side&&recs.length){await back();if(my!=run)return}next()};
 $('hint').onclick=()=>{if(!free())return;ask(2,m=>{hintM=m;sel=-1;opts=[];draw()});draw()};
@@ -338,6 +350,14 @@ const sndUI=()=>{$('snd').textContent='Sound '+(S.on?'on':'off');$('snd').setAtt
 $('snd').onclick=()=>{S.on=!S.on;sndUI();knock();save()};
 for(const k of['mode','level','side'])$(k).onchange=e=>{C[k]=k=='mode'?e.target.value:+e.target.value;if(k!='level')face();if(k=='level'&&!isAI()){save();return}
 if(busy){draw();return}run++;stop();hintM=0;$('box').hidden=true;if(over){draw();save()}else next()};
+
+/* Full screen. The class does the layout, so it still fills the window where the browser has no full-screen mode (iPhone). */
+const setFull=on=>{document.body.classList.toggle('full',on);$('full').textContent=on?'Exit full screen':'Full screen';$('full').setAttribute('aria-pressed',on)};
+const toggleFull=()=>{const on=!document.body.classList.contains('full'),r=document.documentElement;setFull(on);
+if(on)r.requestFullscreen?.().catch(()=>{});else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})};
+$('full').onclick=toggleFull;$('undo2').onclick=()=>$('undo').click();$('hint2').onclick=()=>$('hint').click();
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)setFull(false)});
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.target.tagName=='SELECT')return;if(e.key=='f'||e.key=='F')toggleFull();else if(e.key=='Escape'&&document.body.classList.contains('full')&&!document.fullscreenElement&&sel<0)setFull(false)},true);
 
 /* ---------- pointer and keys ---------- */
 const ray=new THREE.Raycaster(),v2=new THREE.Vector2(),pl=new THREE.Plane(new THREE.Vector3(0,1,0),0),v3=new THREE.Vector3();
